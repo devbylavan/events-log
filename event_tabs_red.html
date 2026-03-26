@@ -1,0 +1,119 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#events { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; max-width: 660px; }
+.ev-card {
+  background: #9B1515;
+  border-radius: 10px;
+  padding: 14px 20px 14px 20px;
+  transition: opacity 0.5s ease, max-height 0.5s ease, padding 0.5s ease, margin 0.5s ease;
+  max-height: 120px;
+  overflow: hidden;
+}
+.ev-card.vanish {
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.ev-name {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.ev-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ev-badge {
+  background: #6B0E0E;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.ev-date, .ev-time {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+sup { font-size: 9px; vertical-align: super; }
+</style>
+
+<div id="events"></div>
+
+<script>
+const events = [
+  { name: "Event 01", date: "2026-04-26", time: "9:00 AM" },
+  { name: "Event 02", date: "2026-05-26", time: "9:00 AM" },
+  { name: "Event 03", date: "2026-06-26", time: "9:00 AM" },
+  { name: "Event 04", date: "2026-07-26", time: "9:00 AM" },
+];
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+function parseDate(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+function diffDays(d) {
+  return Math.round((d - today) / 86400000);
+}
+
+function ordinal(n) {
+  const s = ["th","st","nd","rd"];
+  const v = n % 100;
+  return s[(v-20)%10] || s[v] || s[0];
+}
+
+function formatDate(s) {
+  const d = parseDate(s);
+  const day = d.getDate();
+  const month = d.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+  const year = d.getFullYear();
+  return `${day}<sup>${ordinal(day).toUpperCase()}</sup> ${month} ${year}`;
+}
+
+const container = document.getElementById('events');
+
+events.forEach(ev => {
+  const d = parseDate(ev.date);
+  const diff = diffDays(d);
+  if (diff < 0) return;
+
+  const card = document.createElement('div');
+  card.className = 'ev-card';
+
+  let badgeText = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff}d`;
+
+  card.innerHTML = `
+    <div class="ev-name">${ev.name}</div>
+    <div class="ev-meta">
+      <span class="ev-badge">${badgeText}</span>
+      <span class="ev-date">${formatDate(ev.date)}</span>
+      <span class="ev-time">${ev.time}</span>
+    </div>
+  `;
+
+  container.appendChild(card);
+});
+
+if (!container.children.length) {
+  container.innerHTML = '<div style="color:var(--color-text-secondary);font-size:14px;padding:8px 0;">No upcoming events</div>';
+}
+</script>
